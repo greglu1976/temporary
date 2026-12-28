@@ -306,8 +306,20 @@ def merge(main_path, source_path, out_path):
     for n in s_num.findall('w:num', NS):
         m_num.append(copy.deepcopy(n))
     # Обновляем все numId в теле И стилях source
+    # ВАЖНО: копии стилей source уже добавлены в m_styles (строка 267) ДО этого
+    # переименования, поэтому их тоже нужно обновить — иначе SRC_* стили ссылаются
+    # на низкие numId main и « съезжает» нумерация пунктов/подписей.
     for root in (s_doc, s_styles):
         for np in root.findall('.//w:numPr', NS):
+            ni = np.find('w:numId', NS)
+            if ni is not None and ni.get(q('val')) in num_map:
+                ni.set(q('val'), num_map[ni.get(q('val'))])
+    # Копии стилей source уже лежат в m_styles с исходными (низкими) numId —
+    # переименовываем ТОЛЬКО их, не трогая стили main.
+    for s in m_styles.findall('w:style', NS):
+        if not (s.get(q('styleId')) or '').startswith('SRC_'):
+            continue
+        for np in s.findall('.//w:numPr', NS):
             ni = np.find('w:numId', NS)
             if ni is not None and ni.get(q('val')) in num_map:
                 ni.set(q('val'), num_map[ni.get(q('val'))])
