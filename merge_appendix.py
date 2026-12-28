@@ -293,9 +293,11 @@ def merge(main_path, source_path, out_path):
         if aid is not None and aid.get(q('val')) in abs_map:
             aid.set(q('val'), abs_map[aid.get(q('val'))])
         next_num += 1
-    # styleLink / numStyleLink внутри abstractNum
+    # styleLink / numStyleLink / pStyle внутри abstractNum:
+    # уровни нумерации source ссылаются на ID стилей source — их тоже нужно
+    # переименовать, иначе они привяжутся к чужим стилям main и «съедет» вёрстка
     for el in s_num.iter():
-        if local(el) in ('styleLink', 'numStyleLink'):
+        if local(el) in ('styleLink', 'numStyleLink', 'pStyle'):
             v = el.get(q('val'))
             if v in s_style_ids:
                 el.set(q('val'), src_style(v))
